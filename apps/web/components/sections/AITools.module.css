@@ -120,12 +120,6 @@
   filter: brightness(0) invert(1);
 }
 
-.logo.originalLogo,
-:global(.dark) .logo.originalLogo {
-  filter: none;
-  border-radius: 7px;
-}
-
 .logo.wordmark {
   width: 65px;
 }

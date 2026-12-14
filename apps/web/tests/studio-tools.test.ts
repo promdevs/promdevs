@@ -3,14 +3,13 @@ import { readFileSync, statSync } from "node:fs";
 import test from "node:test";
 import { studioTools } from "../data/studio-tools";
 
-test("the tool strip includes all requested tools without dropping the existing ones", () => {
+test("the tool strip lists the current studio tools", () => {
   assert.deepEqual(
     studioTools.map((tool) => tool.name),
     [
       "Replit",
       "Lovable",
       "Figma",
-      "Anything",
       "Framer",
       "Bolt",
       "Claude",

@@ -40,6 +40,18 @@ test("project toolkits use local brand marks for every supported AI tool and rea
   );
 });
 
+test("project toolkits hide retired Anything tags without hiding other tools", () => {
+  assert.equal(
+    renderToStaticMarkup(createElement(ProjectTools, { tools: ["Anything"] })),
+    "",
+  );
+  const html = renderToStaticMarkup(
+    createElement(ProjectTools, { tools: ["replit", " ANYTHING.COM "] }),
+  );
+  assert.match(html, /Replit/);
+  assert.doesNotMatch(html, /anything/i);
+});
+
 test("store destinations use untouched local download badges, recognized from live URLs and ordered Apple first", async () => {
   const links = projectDestinations({
     liveUrl: "https://play.google.com/store/apps/details?id=com.example.app",

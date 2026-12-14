@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import { WandSparkles } from "lucide-react";
-import { studioTools } from "../data/studio-tools";
+import { isPublicProjectTool, studioTools } from "../data/studio-tools";
 import { projectLabel } from "../lib/project-catalog";
 
 const accents: Record<string, string> = {
@@ -16,7 +16,8 @@ const accents: Record<string, string> = {
 };
 
 export function ProjectTools({ tools }: { tools: string[] }) {
-  if (!tools.length) return null;
+  const visibleTools = tools.filter(isPublicProjectTool);
+  if (!visibleTools.length) return null;
   return (
     <section className="case-toolkit" aria-labelledby="case-toolkit-heading">
       <h3 id="case-toolkit-heading">
@@ -24,7 +25,7 @@ export function ProjectTools({ tools }: { tools: string[] }) {
         Tools behind the build
       </h3>
       <ul>
-        {tools.map((value) => {
+        {visibleTools.map((value) => {
           const key = value.toLowerCase();
           const tool =
             studioTools.find((item) => item.name.toLowerCase() === key) ||

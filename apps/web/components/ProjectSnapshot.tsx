@@ -22,6 +22,7 @@ import { ProjectImage } from "./ProjectImage";
 import { projectLabel } from "../lib/project-catalog";
 import { workServiceLabel } from "../lib/work-service-label";
 import { ProjectTools } from "./ProjectTools";
+import { isPublicProjectTool } from "../data/studio-tools";
 
 const serviceIcons = {
   product_design: Paintbrush,
@@ -45,7 +46,7 @@ export function ProjectSnapshot({ project }: { project: PublicProject }) {
     hasFacts ||
     project.services.length ||
     project.skills.length ||
-    project.builtWith.length
+    project.builtWith.some(isPublicProjectTool)
   ))
     return null;
   return (
