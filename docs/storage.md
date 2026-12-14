@@ -193,6 +193,12 @@ files, provided the objects exist. Changing `R2_PUBLIC_BASE_URL` affects future
 uploads only; it does not rewrite previously stored URLs. The admin project list
 uses a fixed-size placeholder when a thumbnail cannot load.
 
+Production Studio Admin previews managed raster images from `media.promdevs.com`
+through a same-origin Nginx route. It only accepts generated image keys and does
+not forward browser credentials. If this route is unavailable, the preview
+retries the stored URL. External images and videos use their existing URLs;
+uploads, stored URLs, and the public website are unchanged.
+
 ## Official references
 
 - [R2 authentication and token scope](https://developers.cloudflare.com/r2/api/tokens/)

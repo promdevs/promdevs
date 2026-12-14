@@ -19,6 +19,7 @@ import {
 import { MarkdownField, MarkdownHelp } from "./MarkdownField";
 import { slugFromName } from "./catalog-field-helpers";
 import { MediaUpload, type MediaFeedback } from "./MediaUpload";
+import { ImagePreview } from "./ImagePreview";
 import {
   adminProjectResponseSchema,
   draftProjectInputSchema,
@@ -1192,11 +1193,13 @@ export function ProjectEditor({
               })}
               {text("coverAlt", "Cover image alt text", { maxLength: 300 })}
               {form.coverImage && (
-                <img
+                <ImagePreview
                   className="editor-cover-preview"
                   src={form.coverImage}
                   alt={form.coverAlt || "Project cover preview"}
-                  loading="lazy"
+                  fallback={
+                    <p className="editor-note">Cover preview unavailable.</p>
+                  }
                 />
               )}
               <div className="gallery-intro">
@@ -1239,10 +1242,12 @@ export function ProjectEditor({
                   <article className="gallery-item" key={`${index}-${m.src}`}>
                     <div className="gallery-preview">
                       {m.type === "image" ? (
-                        <img
+                        <ImagePreview
                           src={m.src}
                           alt={m.alt || "Gallery preview"}
-                          loading="lazy"
+                          fallback={
+                            <p className="editor-note">Preview unavailable.</p>
+                          }
                         />
                       ) : /\.(mp4|webm)(?:[?#]|$)/i.test(m.src) ? (
                         <video
