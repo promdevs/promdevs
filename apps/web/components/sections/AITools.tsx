@@ -39,7 +39,7 @@ export function AITools() {
                       width={"wordmark" in tool ? 65 : 28}
                       height={28}
                       loading="eager"
-                      className={`${styles.logo} ${"original" in tool ? styles.originalLogo : ""} ${"wordmark" in tool ? styles.wordmark : ""}`}
+                      className={`${styles.logo} ${"wordmark" in tool ? styles.wordmark : ""}`}
                       unoptimized
                     />
                     <span
