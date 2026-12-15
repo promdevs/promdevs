@@ -1,3 +1,11 @@
+# Treat proxied bytes as raster media, even if the upstream is misconfigured.
+map $preview_extension $preview_content_type {
+    default application/octet-stream;
+    jpg image/jpeg;
+    png image/png;
+    webp image/webp;
+}
+
 server {
     listen 80;
     server_name _;
@@ -11,6 +19,33 @@ server {
     add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https: blob:; media-src 'self' https: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'" always;
 
     location = /health { access_log off; return 200 "ok"; }
+    location ~ "^/media-preview/(?<preview_key>images/(projects|clients|reviews|skills)/[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}[.](?<preview_extension>jpg|png|webp))$" {
+        if ($request_method !~ ^(GET|HEAD)$) { return 405; }
+        if ($is_args) { return 404; }
+
+        # Resolve the fixed public host at request time via Docker's DNS.
+        resolver 127.0.0.11 valid=60s ipv6=off;
+        resolver_timeout 5s;
+        proxy_pass https://media.promdevs.com/$preview_key;
+        proxy_ssl_server_name on;
+        proxy_ssl_verify on;
+        proxy_ssl_verify_depth 3;
+        proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+        proxy_pass_request_headers off;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_hide_header Content-Type;
+        proxy_hide_header Set-Cookie;
+        proxy_hide_header Location;
+        proxy_hide_header Refresh;
+        proxy_ignore_headers X-Accel-Redirect;
+        proxy_connect_timeout 4s;
+        proxy_read_timeout 10s;
+        add_header_inherit merge;
+        add_header Content-Type $preview_content_type;
+        add_header Content-Security-Policy "default-src 'none'; sandbox" always;
+    }
+    location /media-preview/ { return 404; }
     location ~ ^/api/admin/(portfolio/projects/[1-9][0-9]*|catalog/(clients|skills))/media$ {
         client_max_body_size 50m;
         client_body_timeout 180s;
